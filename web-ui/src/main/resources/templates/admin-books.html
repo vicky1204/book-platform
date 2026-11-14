@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Add Book')}"></head>
+<body class="app-page app-page--admin">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="admin-shell">
+    <aside class="admin-visual" aria-hidden="true">
+        <img class="admin-visual__bg"
+             src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
+             alt=""/>
+        <div class="admin-visual__overlay">
+            <span class="admin-visual__badge">Admin Catalog</span>
+            <h2>Grow the library</h2>
+            <p>Add new titles for readers to discover and enjoy.</p>
+            <div class="admin-visual__strip">
+                <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&amp;fit=crop&amp;w=300&amp;q=80" alt=""/>
+                <img src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&amp;fit=crop&amp;w=300&amp;q=80" alt=""/>
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&amp;fit=crop&amp;w=300&amp;q=80" alt=""/>
+            </div>
+        </div>
+    </aside>
+
+    <section class="admin-panel">
+        <div class="page-card admin-form-card">
+            <div class="page-card__icon">✨</div>
+            <h1>Add a new book</h1>
+            <p class="subtitle">Fill in the details below to publish a title to the catalog. Or <a href="/admin/books/upload">upload many books via CSV</a>.</p>
+
+            <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+            <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+            <section class="store-books-list" th:if="${books != null and !#lists.isEmpty(books)}">
+                <h2>Catalog books</h2>
+                <table class="orders-table">
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Store</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="book : ${books}">
+                        <td><a th:href="@{/books/{id}(id=${book.id()})}" th:text="${book.title()}"></a></td>
+                        <td th:text="${book.author()}"></td>
+                        <td th:text="${book.store() != null ? book.store().name() : '—'}"></td>
+                        <td th:text="${book.category()}"></td>
+                        <td th:text="'INR ' + ${book.price()}"></td>
+                        <td th:text="${book.stock()}"></td>
+                        <td><a th:href="@{/admin/books/{id}/edit(id=${book.id()})}" class="btn link">Edit</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <form method="post" action="/admin/books" class="auth-form admin-form">
+                <div class="admin-form__grid">
+                    <div>
+                        <label for="title">Title</label>
+                        <input id="title" type="text" name="title" required placeholder="Book title"/>
+                    </div>
+                    <div>
+                        <label for="author">Author</label>
+                        <input id="author" type="text" name="author" required placeholder="Author name"/>
+                    </div>
+                    <div>
+                        <label for="isbn">ISBN</label>
+                        <input id="isbn" type="text" name="isbn" required placeholder="978-0000000000"/>
+                    </div>
+                    <div>
+                        <label for="price">Price (INR)</label>
+                        <input id="price" type="number" name="price" step="0.01" min="0.01" required placeholder="399"/>
+                    </div>
+                    <div>
+                        <label for="category">Category</label>
+                        <input id="category" type="text" name="category" required placeholder="Technology"/>
+                    </div>
+                    <div>
+                        <label for="stock">Stock</label>
+                        <input id="stock" type="number" name="stock" min="0" value="10" required/>
+                    </div>
+                    <div>
+                        <label for="storeId">Offline store</label>
+                        <select id="storeId" name="storeId" required>
+                            <option value="" disabled selected>Select a partner store</option>
+                            <option th:each="store : ${stores}"
+                                    th:value="${store.id()}"
+                                    th:text="${store.name() + ' — ' + store.city()}"></option>
+                        </select>
+                    </div>
+                </div>
+                <label for="description">Description</label>
+                <input id="description" type="text" name="description" required placeholder="Short description"/>
+
+                <div class="admin-form__actions">
+                    <button type="submit" class="btn primary">Publish Book</button>
+                    <a href="/" class="btn link">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

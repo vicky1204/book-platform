@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Checkout')}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="checkout-shell container">
+    <aside class="checkout-visual" aria-hidden="true"
+           th:classappend="${book.imageUrl() != null and !#strings.isEmpty(book.imageUrl())} ? ' checkout-visual--cover' : ' checkout-visual--fallback'">
+        <img th:if="${book.imageUrl() != null and !#strings.isEmpty(book.imageUrl())}"
+             th:src="${book.imageUrl()}"
+             th:alt="${book.title()}"/>
+        <div class="checkout-visual__fallback" th:unless="${book.imageUrl() != null and !#strings.isEmpty(book.imageUrl())}">
+            <span class="checkout-visual__fallback-icon">📚</span>
+            <span class="checkout-visual__fallback-title" th:text="${book.title()}">Book</span>
+        </div>
+        <div class="checkout-visual__float checkout-visual__float--pen">✏️</div>
+        <div class="checkout-visual__float checkout-visual__float--coffee">☕</div>
+        <div class="checkout-visual__float checkout-visual__float--book">📚</div>
+    </aside>
+
+    <section class="page-card checkout-card">
+        <span class="page-card__eyebrow">Secure checkout</span>
+        <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+        <h1 th:text="${book.title}"></h1>
+        <p class="author" th:text="${book.author}"></p>
+        <div th:replace="~{fragments :: star-rating(${book.averageRating}, ${book.reviewCount})}"></div>
+        <p class="price-lg" th:text="'INR ' + ${book.price}"></p>
+
+        <div class="checkout-store" th:if="${book.store != null}">
+            <p class="checkout-store__label">Pickup / fulfillment store</p>
+            <p class="checkout-store__name" th:text="${book.store.name()}"></p>
+            <p class="checkout-store__meta"
+               th:text="${book.store.city() + ', ' + book.store.state() + ' · ' + book.store.phone()}"></p>
+            <a th:href="${book.store.googleMapsUrl()}" class="btn link" target="_blank" rel="noopener noreferrer">View on map</a>
+        </div>
+
+        <form method="post" th:action="@{/books/{id}/checkout(id=${book.id})}" id="checkout-form">
+            <label>Quantity</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" th:max="${book.stock}" required/>
+
+            <div class="fee-box">
+                <p class="fee-box__note">For now we collect the <strong>platform fee only</strong>. Other amounts stay in the model for later — shown struck out.</p>
+                <p class="fee-struck">Pay at checkout: <strong id="checkout-amount-label"
+                    th:text="|INR ${checkoutAmount} (${checkoutPaymentPercent}% of list price per book)|"></strong></p>
+                <p class="fee-struck">Total due now: <strong id="total-due-label" th:text="|INR ${checkoutAmount}|"></strong></p>
+                <p class="fee-active">Platform fee: <strong th:text="|INR ${platformFee} (5% per book, non-refundable)|"></strong></p>
+                <p class="fee-struck">Refund preview (1 book): <strong th:text="|INR ${refundPreview}|"></strong></p>
+            </div>
+
+            <div class="payment-qr" id="payment-qr-section" th:if="${hasStorePayment}">
+                <div class="payment-qr__header">
+                    <h3>Pay the store via UPI</h3>
+                    <p>Scan the store's QR code with PhonePe, Google Pay, Paytm, or any UPI app.</p>
+                </div>
+                <div class="payment-qr__body">
+                    <img id="payment-qr-img"
+                         class="payment-qr__image"
+                         th:src="${paymentQrUrl}"
+                         alt="Store payment QR code"/>
+                    <div class="payment-qr__details">
+                        <p class="payment-qr__store" th:text="${storeName}">Store name</p>
+                        <p class="payment-qr__amount">Amount to pay: <strong id="payment-amount-label"
+                            th:text="|INR ${platformFee}|"></strong></p>
+                        <p class="payment-qr__upi" th:if="${paymentUpiId != null}">
+                            UPI ID: <strong th:text="${paymentUpiId}"></strong>
+                        </p>
+                        <p class="payment-qr__hint">Complete the UPI payment to this store, then place your order below.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="terms-box">
+                <h3>Terms &amp; Conditions</h3>
+                <div class="terms-list">
+                    <p>BOOK PLATFORM — TERMS &amp; CONDITIONS</p>
+                    <ol>
+                        <li>Registration is mandatory before purchase.</li>
+                        <li class="fee-struck">You pay 90% of the listed book price at checkout.</li>
+                        <li class="fee-active">Platform service fee: 5% of price of book (non-refundable).</li>
+                        <li class="fee-struck">Remaining amount is refunded after successful delivery when the book is returned in good condition.</li>
+                        <li>Books must NOT be torn, water-damaged, or defaced.</li>
+                        <li>Returns must be in the same condition as received.</li>
+                        <li class="fee-struck">Refund is processed only after quality check on return.</li>
+                        <li>By checking "I accept", you agree to these terms.</li>
+                    </ol>
+                </div>
+                <label class="checkbox">
+                    <input type="checkbox" name="termsAccepted" value="true" required/>
+                    I accept the Terms &amp; Conditions
+                    <span class="fee-struck">(book must not be torn; return in good condition)</span>
+                </label>
+                <label class="checkbox checkbox--beta">
+                    <input type="checkbox" name="skipPayment" id="skip-payment" value="true"/>
+                    Skip payment for now (beta only — no charge; this option will be removed later)
+                </label>
+            </div>
+
+            <div class="checkout-actions">
+                <button type="submit" class="btn primary">Pay &amp; Place Order</button>
+                <a th:href="@{/books/{id}(id=${book.id})}" class="btn link">View reviews</a>
+                <a href="/" class="btn link">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<script th:if="${hasStorePayment}" th:inline="javascript">
+    (function () {
+        const unitPlatformFee = /*[[${platformFee}]]*/ 0;
+        const unitCheckoutAmount = /*[[${checkoutAmount}]]*/ 0;
+        const upiId = /*[[${paymentUpiId}]]*/ '';
+        const storeName = /*[[${storeName}]]*/ '';
+        const staticQrUrl = /*[[${book.store != null ? book.store.paymentQrCodeUrl() : null}]]*/ null;
+        const quantityInput = document.getElementById('quantity');
+        const skipPaymentInput = document.getElementById('skip-payment');
+        const paymentSection = document.getElementById('payment-qr-section');
+        const paymentQrImg = document.getElementById('payment-qr-img');
+        const paymentAmountLabel = document.getElementById('payment-amount-label');
+        const totalDueLabel = document.getElementById('total-due-label');
+        const checkoutAmountLabel = document.getElementById('checkout-amount-label');
+
+        function formatAmount(value) {
+            return 'INR ' + Number(value).toFixed(2);
+        }
+
+        function buildUpiUri(amount) {
+            const payee = encodeURIComponent(storeName || 'Book Store');
+            return 'upi://pay?pa=' + encodeURIComponent(upiId)
+                + '&pn=' + payee
+                + '&am=' + Number(amount).toFixed(2)
+                + '&cu=INR';
+        }
+
+        function buildQrUrl(amount) {
+            if (staticQrUrl) {
+                return staticQrUrl;
+            }
+            const payload = encodeURIComponent(buildUpiUri(amount));
+            return 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + payload;
+        }
+
+        function refreshPaymentDisplay() {
+            const quantity = Math.max(1, Number(quantityInput.value) || 1);
+            const feeTotal = Number(unitPlatformFee) * quantity;
+            const struckCheckoutTotal = Number(unitCheckoutAmount) * quantity;
+            if (totalDueLabel) {
+                totalDueLabel.textContent = formatAmount(struckCheckoutTotal);
+            }
+            if (checkoutAmountLabel) {
+                checkoutAmountLabel.textContent = formatAmount(struckCheckoutTotal)
+                    + ' (90% of list price per book)';
+            }
+            if (paymentAmountLabel) {
+                paymentAmountLabel.textContent = formatAmount(feeTotal);
+            }
+            if (paymentQrImg && upiId && !staticQrUrl) {
+                paymentQrImg.src = buildQrUrl(feeTotal);
+            }
+        }
+
+        function togglePaymentSection() {
+            if (!paymentSection || !skipPaymentInput) {
+                return;
+            }
+            paymentSection.style.display = skipPaymentInput.checked ? 'none' : '';
+        }
+
+        if (quantityInput) {
+            quantityInput.addEventListener('input', refreshPaymentDisplay);
+            quantityInput.addEventListener('change', refreshPaymentDisplay);
+        }
+        if (skipPaymentInput) {
+            skipPaymentInput.addEventListener('change', togglePaymentSection);
+        }
+
+        refreshPaymentDisplay();
+        togglePaymentSection();
+    })();
+</script>
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

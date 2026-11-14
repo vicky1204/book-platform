@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Register - Book Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=14)}"/>
+</head>
+<body class="auth-page auth-page--split">
+<div class="auth-shell">
+    <aside class="auth-hero" aria-hidden="true">
+        <img class="auth-hero__image"
+             src="https://images.unsplash.com/photo-1524995997942-a1fc3e46ee1f?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
+             alt=""/>
+        <div class="auth-hero__overlay">
+            <span class="auth-hero__badge">Two account types</span>
+            <h1 class="auth-hero__title">Buyer or Store</h1>
+            <p class="auth-hero__text">
+                Register as a <strong>buyer</strong> to checkout books, or as a <strong>store</strong>
+                to manage your own offline bookstore catalog (ideal for classroom demos — one store per student).
+            </p>
+            <ul class="auth-hero__features">
+                <li>Buyer — browse free, login to checkout</li>
+                <li>Store — add / edit / delete your books</li>
+                <li>Same login page for both roles</li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card auth-card--modern">
+            <div class="auth-card__icon" aria-hidden="true">✨</div>
+            <h2 class="auth-card__title">Create account</h2>
+            <p class="auth-card__subtitle">Choose buyer or store registration below</p>
+
+            <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+            <form class="auth-form" method="post" action="/register" id="register-form">
+                <fieldset class="account-type">
+                    <legend>I want to register as</legend>
+                    <label class="account-type__option">
+                        <input type="radio" name="accountType" value="USER" checked data-account-type/>
+                        <span>
+                            <strong>Buyer (User)</strong>
+                            <small>Checkout books &amp; track orders</small>
+                        </span>
+                    </label>
+                    <label class="account-type__option">
+                        <input type="radio" name="accountType" value="STORE" data-account-type/>
+                        <span>
+                            <strong>Store owner</strong>
+                            <small>Create your store &amp; manage books</small>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <label for="fullName">Full Name</label>
+                <input id="fullName" type="text" name="fullName" required placeholder="Your name"/>
+
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" required placeholder="you@example.com"/>
+
+                <label for="password">Password</label>
+                <div class="password-field">
+                    <input id="password" type="password" name="password" required minlength="6"
+                           placeholder="Min. 6 characters" autocomplete="new-password"/>
+                    <button type="button" class="password-field__toggle" id="password-toggle"
+                            aria-label="Show password" aria-pressed="false" title="Show password">
+                        <span class="password-field__icon" aria-hidden="true">👁</span>
+                    </button>
+                </div>
+
+                <label for="phone">WhatsApp Phone</label>
+                <input id="phone" type="text" name="phone" required
+                       pattern="^\+?[0-9][0-9\s-]{8,18}[0-9]$"
+                       placeholder="e.g. 919876543210"
+                       title="10–15 digits; spaces or dashes ok"/>
+
+                <div id="store-fields" class="store-fields">
+                    <h3 class="store-fields__title">Your store details</h3>
+                    <p class="store-fields__hint">Required for store owners. Each student creates their own store — after signup you land on <em>My Store</em>.</p>
+
+                    <label for="storeName">Store name</label>
+                    <input id="storeName" type="text" name="storeName" placeholder="e.g. Campus Corner Books"/>
+
+                    <label for="storeAddressLine">Address</label>
+                    <input id="storeAddressLine" type="text" name="storeAddressLine" placeholder="Street / shop number"/>
+
+                    <div class="admin-form__grid">
+                        <div>
+                            <label for="storeCity">City</label>
+                            <input id="storeCity" type="text" name="storeCity" placeholder="Bengaluru"/>
+                        </div>
+                        <div>
+                            <label for="storeState">State</label>
+                            <input id="storeState" type="text" name="storeState" placeholder="Karnataka"/>
+                        </div>
+                        <div>
+                            <label for="storePincode">Pincode</label>
+                            <input id="storePincode" type="text" name="storePincode" placeholder="560001"/>
+                        </div>
+                        <div>
+                            <label for="storePaymentUpiId">UPI ID (optional)</label>
+                            <input id="storePaymentUpiId" type="text" name="storePaymentUpiId" placeholder="store@upi"/>
+                        </div>
+                    </div>
+
+                    <label for="storeGoogleMapsUrl">Google Maps link (optional)</label>
+                    <input id="storeGoogleMapsUrl" type="text" name="storeGoogleMapsUrl"
+                           placeholder="https://maps.google.com/?q=12.97,77.59"/>
+                    <p class="store-fields__hint">Paste a Google Maps share/link URL. If left blank, one is generated from the address.</p>
+
+                    <label for="storeOpeningHours">Opening hours (optional)</label>
+                    <input id="storeOpeningHours" type="text" name="storeOpeningHours"
+                           placeholder="Mon–Sat 10:00 AM – 8:00 PM"/>
+                </div>
+
+                <button type="submit" class="btn btn-auth" id="register-submit">Create buyer account</button>
+            </form>
+
+            <p class="link-row">Already registered? <a href="/login">Sign in</a></p>
+            <p class="link-row"><a href="/">Browse books without signing in</a></p>
+        </div>
+    </main>
+</div>
+<script>
+(function () {
+    var storeFields = document.getElementById('store-fields');
+    var submitBtn = document.getElementById('register-submit');
+    var storeInputs = storeFields.querySelectorAll('input[name="storeName"], input[name="storeAddressLine"], input[name="storeCity"], input[name="storeState"], input[name="storePincode"]');
+    var passwordInput = document.getElementById('password');
+    var passwordToggle = document.getElementById('password-toggle');
+
+    function syncAccountType() {
+        var storeSelected = document.querySelector('input[name="accountType"]:checked').value === 'STORE';
+        storeFields.classList.toggle('is-visible', storeSelected);
+        storeInputs.forEach(function (input) {
+            input.required = storeSelected;
+            if (!storeSelected) {
+                input.setCustomValidity('');
+            }
+        });
+        submitBtn.textContent = storeSelected ? 'Create store account' : 'Create buyer account';
+    }
+
+    document.querySelectorAll('[data-account-type]').forEach(function (radio) {
+        radio.addEventListener('change', syncAccountType);
+    });
+    syncAccountType();
+
+    if (passwordToggle && passwordInput) {
+        passwordToggle.addEventListener('click', function () {
+            var showing = passwordInput.type === 'text';
+            passwordInput.type = showing ? 'password' : 'text';
+            passwordToggle.setAttribute('aria-pressed', showing ? 'false' : 'true');
+            passwordToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            passwordToggle.setAttribute('title', showing ? 'Show password' : 'Hide password');
+            passwordToggle.querySelector('.password-field__icon').textContent = showing ? '👁' : '🙈';
+        });
+    }
+})();
+</script>
+</body>
+</html>

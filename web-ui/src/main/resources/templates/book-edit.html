@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Edit Book')}"></head>
+<body class="app-page app-page--admin">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="admin-shell admin-shell--single">
+    <section class="admin-panel admin-panel--full">
+        <div class="page-card admin-form-card">
+            <div class="page-card__icon">✏️</div>
+            <h1 th:text="${pageTitle}">Edit book</h1>
+            <p class="subtitle" th:text="${pageSubtitle}">Update book details.</p>
+
+            <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+            <form method="post" th:action="${formAction}" class="auth-form admin-form">
+                <div class="admin-form__grid">
+                    <div>
+                        <label for="title">Title</label>
+                        <input id="title" type="text" name="title" required th:value="${book.title()}"/>
+                    </div>
+                    <div>
+                        <label for="author">Author</label>
+                        <input id="author" type="text" name="author" required th:value="${book.author()}"/>
+                    </div>
+                    <div>
+                        <label for="isbn">ISBN</label>
+                        <input id="isbn" type="text" name="isbn" required th:value="${book.isbn()}"/>
+                    </div>
+                    <div>
+                        <label for="price">Price (INR)</label>
+                        <input id="price" type="number" name="price" step="0.01" min="0.01" required th:value="${book.price()}"/>
+                    </div>
+                    <div>
+                        <label for="category">Category</label>
+                        <input id="category" type="text" name="category" required th:value="${book.category()}"/>
+                    </div>
+                    <div>
+                        <label for="language">Language</label>
+                        <input id="language" type="text" name="language" required th:value="${book.language()}"/>
+                    </div>
+                    <div>
+                        <label for="stock">Stock</label>
+                        <input id="stock" type="number" name="stock" min="0" required th:value="${book.stock()}"/>
+                    </div>
+                    <div th:if="${showStoreSelect}">
+                        <label for="storeId">Offline store</label>
+                        <select id="storeId" name="storeId" required>
+                            <option th:each="store : ${stores}"
+                                    th:value="${store.id()}"
+                                    th:text="${store.name() + ' — ' + store.city()}"
+                                    th:selected="${book.store() != null and store.id() == book.store().id()}"></option>
+                        </select>
+                    </div>
+                </div>
+                <label for="description">Description</label>
+                <input id="description" type="text" name="description" required th:value="${book.description()}"/>
+
+                <div class="admin-form__actions">
+                    <button type="submit" class="btn primary">Save changes</button>
+                    <a th:href="${cancelUrl}" class="btn link">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

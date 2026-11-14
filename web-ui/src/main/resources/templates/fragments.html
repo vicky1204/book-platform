@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="app-head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title} + ' - Book Platform'">Book Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=20)}"/>
+</th:block>
+
+<header th:fragment="app-header" class="header app-header">
+    <div class="container header-inner">
+        <a href="/" class="logo">
+            <span class="logo__icon">📚</span>
+            BookPlatform
+        </a>
+        <nav class="app-nav">
+            <a href="/" class="app-nav__link">Browse</a>
+            <a href="/community" class="app-nav__link">Community</a>
+            <th:block th:if="${user != null}">
+                <span class="app-nav__greeting" th:text="'Hello, ' + ${user.fullName()}"></span>
+                <a th:if="${isAdmin == true}" href="/admin/dashboard" class="app-nav__pill app-nav__pill--admin">Dashboard</a>
+                <a th:if="${isAdmin == true}" href="/admin/books" class="app-nav__pill app-nav__pill--admin">+ Add Book</a>
+                <a th:if="${isAdmin == true}" href="/admin/books/upload" class="app-nav__pill app-nav__pill--admin">Upload Books</a>
+                <a th:if="${isStoreAdmin == true}" href="/store/books" class="app-nav__pill app-nav__pill--store">My Store</a>
+                <a th:if="${isStoreAdmin == true}" href="/store/books/upload" class="app-nav__link">Upload Books</a>
+                <a href="/orders" class="app-nav__link">My Orders</a>
+                <a href="/logout" class="app-nav__link app-nav__link--muted">Logout</a>
+            </th:block>
+            <th:block th:if="${user == null}">
+                <a href="/login" class="app-nav__link">Sign in</a>
+                <a href="/register" class="app-nav__pill">Register</a>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<section th:fragment="app-banner(title, subtitle)" class="app-banner">
+  <div class="app-banner__inner container">
+    <div class="app-banner__collage" aria-hidden="true">
+      <img class="app-banner__photo app-banner__photo--books"
+           src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&amp;fit=crop&amp;w=500&amp;q=80"
+           alt=""/>
+      <img class="app-banner__photo app-banner__photo--pen"
+           src="https://images.unsplash.com/photo-1455390582260-0446de1083bb?auto=format&amp;fit=crop&amp;w=500&amp;q=80"
+           alt=""/>
+      <img class="app-banner__photo app-banner__photo--food"
+           src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&amp;fit=crop&amp;w=500&amp;q=80"
+           alt=""/>
+    </div>
+    <div class="app-banner__content">
+      <span class="app-banner__eyebrow">Read · Sip · Discover</span>
+      <h1 class="app-banner__title" th:text="${title}">Title</h1>
+      <p class="app-banner__subtitle" th:if="${subtitle != null}" th:text="${subtitle}">Subtitle</p>
+    </div>
+  </div>
+</section>
+
+<article th:fragment="book-card(book, variant)" class="book-card" th:classappend="${variant}">
+    <a th:href="@{/books/{id}(id=${book.id()})}" class="book-card__cover-link">
+        <div class="book-card__cover">
+            <img th:if="${!#strings.isEmpty(book.imageUrl())}"
+                 th:src="${book.imageUrl()}"
+                 th:alt="${book.title()}"
+                 class="book-card__img"/>
+            <span th:unless="${!#strings.isEmpty(book.imageUrl())}"
+                  class="book-card__emoji">📖</span>
+        </div>
+    </a>
+    <div class="book-card__body">
+        <div class="book-card__tags">
+            <span class="badge" th:text="${book.category()}"></span>
+            <span class="badge badge--language" th:text="${book.language()}"></span>
+        </div>
+        <h3><a th:href="@{/books/{id}(id=${book.id()})}" th:text="${book.title()}" class="book-card__title-link"></a></h3>
+        <p class="author" th:text="${book.author()}"></p>
+        <p class="book-card__store" th:if="${book.store() != null}">
+            <span class="book-card__store-icon">🏪</span>
+            <span th:text="${book.store().name() + ', ' + book.store().city()}"></span>
+        </p>
+        <div th:replace="~{fragments :: star-rating(${book.averageRating()}, ${book.reviewCount()})}"></div>
+        <p class="desc" th:text="${book.description()}"></p>
+        <div class="book-footer">
+            <span class="price" th:text="'INR ' + ${book.price()}"></span>
+            <span class="stock" th:text="'Stock: ' + ${book.stock()}"></span>
+            <div class="book-footer__actions">
+                <a th:href="@{/books/{id}(id=${book.id()})}" class="btn link">Details</a>
+                <a th:href="@{/books/{id}/checkout(id=${book.id()})}" class="btn secondary">Checkout</a>
+            </div>
+        </div>
+    </div>
+</article>
+
+<article th:fragment="book-list-row(book)" class="book-list-row">
+    <a th:href="@{/books/{id}(id=${book.id()})}" class="book-list-row__cover-link">
+        <div class="book-list-row__cover">
+            <img th:if="${!#strings.isEmpty(book.imageUrl())}"
+                 th:src="${book.imageUrl()}"
+                 th:alt="${book.title()}"
+                 class="book-list-row__img"/>
+            <span th:unless="${!#strings.isEmpty(book.imageUrl())}"
+                  class="book-list-row__emoji">📖</span>
+        </div>
+    </a>
+    <div class="book-list-row__main">
+        <div class="book-list-row__tags">
+            <span class="badge" th:text="${book.category()}"></span>
+            <span class="badge badge--language" th:text="${book.language()}"></span>
+        </div>
+        <h3 class="book-list-row__title">
+            <a th:href="@{/books/{id}(id=${book.id()})}" th:text="${book.title()}" class="book-list-row__title-link"></a>
+        </h3>
+        <p class="author book-list-row__author" th:text="${book.author()}"></p>
+        <p class="book-list-row__store" th:if="${book.store() != null}">
+            <span class="book-card__store-icon">🏪</span>
+            <span th:text="${book.store().name() + ', ' + book.store().city()}"></span>
+        </p>
+        <div th:replace="~{fragments :: star-rating(${book.averageRating()}, ${book.reviewCount()})}"></div>
+        <p class="desc book-list-row__desc" th:text="${book.description()}"></p>
+    </div>
+    <div class="book-list-row__aside">
+        <span class="price book-list-row__price" th:text="'INR ' + ${book.price()}"></span>
+        <span class="stock book-list-row__stock" th:text="'Stock: ' + ${book.stock()}"></span>
+        <div class="book-list-row__actions">
+            <a th:href="@{/books/{id}(id=${book.id()})}" class="btn link">Details</a>
+            <a th:href="@{/books/{id}/checkout(id=${book.id()})}" class="btn secondary">Checkout</a>
+        </div>
+    </div>
+</article>
+
+<div th:fragment="star-rating(rating, count)" class="star-rating">
+    <th:block th:if="${rating != null}">
+        <span class="star-rating__stars" th:attr="aria-label=${rating} + ' out of 5 stars'">
+            <span th:each="i : ${#numbers.sequence(1, 5)}"
+                  th:class="${i <= T(java.lang.Math).round(rating) ? 'star star--full' : 'star'}">★</span>
+        </span>
+        <span class="star-rating__value" th:text="${rating}"></span>
+        <span class="star-rating__count" th:if="${count != null and count > 0}" th:text="|(${count})|"></span>
+    </th:block>
+    <span class="star-rating__none" th:if="${rating == null}">No ratings yet</span>
+</div>
+
+<aside th:fragment="store-info(store)" class="store-card" th:if="${store != null}">
+    <div class="store-card__header">
+        <span class="store-card__icon">🏪</span>
+        <div>
+            <h3 class="store-card__title">Sold by offline store</h3>
+            <p class="store-card__name" th:text="${store.name()}"></p>
+        </div>
+    </div>
+    <dl class="store-card__details">
+        <div th:if="${store.contactPerson() != null and !#strings.isEmpty(store.contactPerson())}">
+            <dt>Contact person</dt>
+            <dd th:text="${store.contactPerson()}"></dd>
+        </div>
+        <div>
+            <dt>Phone</dt>
+            <dd><a th:href="'tel:' + ${store.phone()}" th:text="${store.phone()}"></a></dd>
+        </div>
+        <div th:if="${store.paymentUpiId() != null and !#strings.isEmpty(store.paymentUpiId())}">
+            <dt>Store UPI</dt>
+            <dd th:text="${store.paymentUpiId()}"></dd>
+        </div>
+        <div th:if="${store.email() != null and !#strings.isEmpty(store.email())}">
+            <dt>Email</dt>
+            <dd><a th:href="'mailto:' + ${store.email()}" th:text="${store.email()}"></a></dd>
+        </div>
+        <div>
+            <dt>Address</dt>
+            <dd>
+                <span th:text="${store.addressLine()}"></span><br/>
+                <span th:text="${store.city() + ', ' + store.state() + ' - ' + store.pincode()}"></span>
+            </dd>
+        </div>
+        <div th:if="${store.openingHours() != null and !#strings.isEmpty(store.openingHours())}">
+            <dt>Opening hours</dt>
+            <dd th:text="${store.openingHours()}"></dd>
+        </div>
+    </dl>
+    <a th:if="${store.googleMapsUrl() != null and !#strings.isEmpty(store.googleMapsUrl())}"
+       th:href="${store.googleMapsUrl()}"
+       class="btn secondary store-card__map"
+       target="_blank"
+       rel="noopener noreferrer">Open in Google Maps</a>
+</aside>
+
+<footer th:fragment="app-footer" class="app-footer">
+    <div class="container app-footer__inner">
+        <div class="app-footer__brand">
+            <span class="app-footer__logo">📚 BookPlatform</span>
+            <p class="app-footer__tagline">Read · return · share — books through offline stores.</p>
+            <div class="app-footer__tags">
+                <span>📚 Books</span>
+                <span>✏️ Notes</span>
+                <span>☕ Coffee &amp; reads</span>
+            </div>
+        </div>
+        <div class="app-footer__contact">
+            <h3 class="app-footer__contact-title">Contact Us</h3>
+            <p class="app-footer__contact-item">
+                <span class="app-footer__contact-label">Email</span>
+                <a href="mailto:contact@bookplatform.in">akshargyan@bookplatform.in</a>
+            </p>
+            <p class="app-footer__contact-item">
+                <span class="app-footer__contact-label">Phone</span>
+                <a href="tel:+919876543210">+91 9590175427</a>
+            </p>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

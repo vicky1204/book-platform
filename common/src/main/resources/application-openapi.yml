@@ -1,0 +1,7 @@
+# Per-service api-docs and swagger-ui paths are set in each service's application.yml
+# (e.g. /user-service/swagger-ui/index.html).
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true

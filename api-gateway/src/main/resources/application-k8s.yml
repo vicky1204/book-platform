@@ -1,0 +1,7 @@
+# Kubernetes profile — activate with: spring.profiles.active=k8s
+bookplatform:
+  services:
+    user-url: http://user-service:8081
+    catalog-url: http://catalog-service:8082
+    order-url: http://order-service:8083
+    notification-url: http://notification-service:8084

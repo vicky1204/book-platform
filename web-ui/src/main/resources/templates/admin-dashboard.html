@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Admin Dashboard')}"></head>
+<body class="app-page app-page--admin">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<section th:replace="~{fragments :: app-banner('Admin Dashboard', 'Track orders, returns to stores, and inventory — share books at the lowest cost.')}"></section>
+
+<main class="container app-main" th:if="${dashboard != null}">
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <section class="dashboard-stats">
+        <article class="stat-card">
+            <span class="stat-card__label">Total orders</span>
+            <strong class="stat-card__value" th:text="${dashboard.totalOrders()}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-card__label">Books rented</span>
+            <strong class="stat-card__value" th:text="${dashboard.totalBooksRented()}">0</strong>
+        </article>
+        <article class="stat-card stat-card--warn">
+            <span class="stat-card__label">With readers</span>
+            <strong class="stat-card__value" th:text="${dashboard.booksWithReaders()}">0</strong>
+        </article>
+        <article class="stat-card stat-card--success">
+            <span class="stat-card__label">Back at store</span>
+            <strong class="stat-card__value" th:text="${dashboard.booksBackAtStore()}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-card__label">Revenue (INR)</span>
+            <strong class="stat-card__value" th:text="${dashboard.totalRevenue()}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-card__label">Refunds processed</span>
+            <strong class="stat-card__value" th:text="${dashboard.totalRefundsProcessed()}">0</strong>
+        </article>
+    </section>
+
+    <section class="dashboard-panels">
+        <div class="page-card dashboard-panel">
+            <h2>Order status breakdown</h2>
+            <ul class="status-breakdown">
+                <li><span>Placed (paid)</span><strong th:text="${dashboard.paidOrders()}">0</strong></li>
+                <li><span>With reader (delivered)</span><strong th:text="${dashboard.deliveredOrders()}">0</strong></li>
+                <li><span>Returned to store</span><strong th:text="${dashboard.returnedOrders()}">0</strong></li>
+            </ul>
+            <p class="dashboard-hint">Goal: books circulate — read → return → next reader. Only the 5% platform fee is kept.</p>
+        </div>
+
+        <div class="page-card dashboard-panel">
+            <h2>Per offline store</h2>
+            <div class="table-scroll" th:if="${!#lists.isEmpty(dashboard.storeSummaries())}">
+                <table class="orders-table dashboard-table">
+                    <thead>
+                    <tr>
+                        <th>Store</th>
+                        <th>City</th>
+                        <th>Orders</th>
+                        <th>With readers</th>
+                        <th>Returned</th>
+                        <th>Awaiting return</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${dashboard.storeSummaries()}">
+                        <td th:text="${s.storeName()}"></td>
+                        <td th:text="${s.storeCity()}"></td>
+                        <td th:text="${s.totalOrders()}"></td>
+                        <td th:text="${s.booksWithReaders()}"></td>
+                        <td th:text="${s.booksReturned()}"></td>
+                        <td th:text="${s.booksAwaitingReturn()}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="page-card dashboard-panel">
+        <h2>Recent orders</h2>
+        <div class="table-scroll" th:if="${!#lists.isEmpty(dashboard.recentOrders())}">
+            <table class="orders-table dashboard-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Book</th>
+                    <th>Store</th>
+                    <th>Qty</th>
+                    <th>Status</th>
+                    <th>Placed</th>
+                    <th>Delivered</th>
+                    <th>Returned</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${dashboard.recentOrders()}">
+                    <td th:text="${o.orderId()}"></td>
+                    <td th:text="${o.bookTitle()}"></td>
+                    <td th:text="${o.storeName()}"></td>
+                    <td th:text="${o.quantity()}"></td>
+                    <td><span class="status" th:classappend="' status--' + ${#strings.toLowerCase(o.status())}" th:text="${o.status()}"></span></td>
+                    <td th:text="${o.placedAt() != null ? #temporals.format(o.placedAt(), 'dd MMM yyyy HH:mm') : '—'}"></td>
+                    <td th:text="${o.deliveredAt() != null ? #temporals.format(o.deliveredAt(), 'dd MMM yyyy HH:mm') : '—'}"></td>
+                    <td th:text="${o.returnedAt() != null ? #temporals.format(o.returnedAt(), 'dd MMM yyyy HH:mm') : '—'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="page-card dashboard-panel" th:if="${inventoryEvents != null}">
+        <h2>Inventory activity</h2>
+        <p class="dashboard-hint">Books added, stock reserved on order, stock restored when returned to store.</p>
+        <div class="table-scroll" th:if="${!#lists.isEmpty(inventoryEvents)}">
+            <table class="orders-table dashboard-table">
+                <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Event</th>
+                    <th>Book</th>
+                    <th>Store</th>
+                    <th>Change</th>
+                    <th>Stock after</th>
+                    <th>Order</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${inventoryEvents}">
+                    <td th:text="${e.createdAt() != null ? #temporals.format(e.createdAt(), 'dd MMM yyyy HH:mm') : '—'}"></td>
+                    <td th:text="${e.eventType()}"></td>
+                    <td th:text="${e.bookTitle()}"></td>
+                    <td th:text="${e.storeName()}"></td>
+                    <td th:text="${e.quantityChange() > 0 ? '+' + e.quantityChange() : e.quantityChange()}"></td>
+                    <td th:text="${e.stockAfter()}"></td>
+                    <td th:text="${e.orderId() != null ? e.orderId() : '—'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-hint" th:if="${#lists.isEmpty(inventoryEvents)}">No inventory events yet.</p>
+    </section>
+</main>
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

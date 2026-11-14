@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Reader Community')}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<section th:replace="~{fragments :: app-banner('Reader Community', 'Share ideas, ask questions, and connect with fellow book lovers.')}"></section>
+
+<main class="container app-main community-page">
+    <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <div class="community-layout">
+        <section class="community-feed">
+            <h2 class="community-section__title">Latest discussions</h2>
+
+            <div class="community-empty" th:if="${posts == null or #lists.isEmpty(posts)}">
+                <p>No discussions yet. Be the first to start a conversation!</p>
+            </div>
+
+            <article class="community-card" th:each="post : ${posts}">
+                <div class="community-card__meta">
+                    <strong th:text="${post.userFullName()}"></strong>
+                    <span th:if="${post.createdAt() != null}"
+                          th:text="${#temporals.format(post.createdAt(), 'dd MMM yyyy, HH:mm')}"></span>
+                </div>
+                <h3 class="community-card__title">
+                    <a th:href="@{/community/{id}(id=${post.id()})}" th:text="${post.title()}"></a>
+                </h3>
+                <p class="community-card__excerpt"
+                   th:text="${#strings.abbreviate(post.body(), 180)}"></p>
+                <div class="community-card__footer">
+                    <span th:text="${post.replyCount()} + ' repl' + (${post.replyCount()} == 1 ? 'y' : 'ies')"></span>
+                    <a th:href="@{/community/{id}(id=${post.id()})}" class="btn link">Read discussion</a>
+                </div>
+            </article>
+        </section>
+
+        <aside class="community-compose page-card">
+            <h2>Start a discussion</h2>
+            <p th:if="${user == null}"> <a href="/login?redirect=/community">Sign in</a> to post in the community.</p>
+            <form th:if="${user != null}" method="post" action="/community" class="community-form">
+                <label for="title">Topic title</label>
+                <input id="title" type="text" name="title" maxlength="200" required placeholder="What would you like to discuss?"/>
+                <label for="body">Your message</label>
+                <textarea id="body" name="body" rows="6" maxlength="5000" required
+                          placeholder="Share your thoughts, questions, or book recommendations..."></textarea>
+                <button type="submit" class="btn primary">Post to community</button>
+            </form>
+        </aside>
+    </div>
+</main>
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

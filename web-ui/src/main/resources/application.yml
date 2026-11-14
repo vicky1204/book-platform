@@ -1,0 +1,39 @@
+server:
+  # Render/cloud sets PORT; local default stays 8090
+  port: ${PORT:8090}
+  error:
+    whitelabel:
+      enabled: false
+    path: /error
+
+spring:
+  application:
+    name: web-ui
+  thymeleaf:
+    cache: false
+  config:
+    import: optional:classpath:application-resilience.yml
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: false
+      client:
+        config:
+          default:
+            # Store registration calls user-service → catalog-service; allow enough time
+            connectTimeout: 10000
+            readTimeout: 30000
+
+# Local dev: call services directly (no api-gateway required).
+# For K8s / gateway routing use profile: k8s  OR set USER_SERVICE_URL etc.
+bookplatform:
+  services:
+    user-url: ${USER_SERVICE_URL:http://localhost:8085}
+    catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8086}
+    order-url: ${ORDER_SERVICE_URL:http://localhost:8083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

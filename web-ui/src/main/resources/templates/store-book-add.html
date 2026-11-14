@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Add Book')}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="container app-main store-add">
+    <div class="page-card admin-form-card store-add__card">
+        <p class="store-home__eyebrow">My Store</p>
+        <h1>Add a book</h1>
+        <p class="subtitle">Add one title to your store catalog.</p>
+        <p class="store-add__bulk-hint">
+            Need many books at once?
+            <a href="/store/books/upload">Upload a CSV file instead</a>
+        </p>
+
+        <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+        <form method="post" action="/store/books" class="auth-form admin-form">
+            <div class="admin-form__grid">
+                <div>
+                    <label for="title">Title</label>
+                    <input id="title" type="text" name="title" required placeholder="Book title"/>
+                </div>
+                <div>
+                    <label for="author">Author</label>
+                    <input id="author" type="text" name="author" required placeholder="Author name"/>
+                </div>
+                <div>
+                    <label for="isbn">ISBN</label>
+                    <input id="isbn" type="text" name="isbn" required placeholder="978-0000000000"/>
+                </div>
+                <div>
+                    <label for="price">Price (INR)</label>
+                    <input id="price" type="number" name="price" step="0.01" min="0.01" required placeholder="399"/>
+                </div>
+                <div>
+                    <label for="category">Category</label>
+                    <input id="category" type="text" name="category" required placeholder="Technology"/>
+                </div>
+                <div>
+                    <label for="stock">Stock</label>
+                    <input id="stock" type="number" name="stock" min="0" value="10" required/>
+                </div>
+            </div>
+            <label for="description">Description</label>
+            <input id="description" type="text" name="description" required placeholder="Short description"/>
+
+            <div class="admin-form__actions">
+                <button type="submit" class="btn primary">Save book</button>
+                <a href="/store/books" class="btn link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

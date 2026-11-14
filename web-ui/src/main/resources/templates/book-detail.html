@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head(${book.title})}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="container app-main book-detail">
+    <a href="/" class="book-detail__back">← Back to browse</a>
+
+    <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <section class="book-detail__hero">
+        <div class="book-detail__cover">
+            <img th:if="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
+                 th:src="${book.imageUrl}"
+                 th:alt="${book.title}"
+                 class="book-detail__img"/>
+            <span th:unless="${book.imageUrl != null and !#strings.isEmpty(book.imageUrl)}"
+                  class="book-detail__emoji">📖</span>
+        </div>
+        <div class="book-detail__info">
+            <div class="book-detail__tags">
+                <span class="badge" th:text="${book.category}"></span>
+                <span class="badge badge--language" th:text="${book.language}"></span>
+            </div>
+            <h1 th:text="${book.title}"></h1>
+            <p class="author" th:text="${book.author}"></p>
+            <div class="book-detail__rating" th:replace="~{fragments :: star-rating(${book.averageRating}, ${book.reviewCount})}"></div>
+            <p class="book-detail__price" th:text="'INR ' + ${book.price}"></p>
+            <p class="book-detail__desc" th:text="${book.description}"></p>
+            <p class="book-detail__stock" th:text="'In stock: ' + ${book.stock}"></p>
+            <div class="book-detail__actions">
+                <a th:href="@{/books/{id}/checkout(id=${book.id})}" class="btn primary">Checkout</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="book-detail__store" th:if="${book.store != null}">
+        <div th:replace="~{fragments :: store-info(${book.store})}"></div>
+    </section>
+
+    <section class="reviews-section">
+        <div class="reviews-section__header">
+            <h2>Reader reviews</h2>
+            <p th:if="${book.reviewCount > 0}"
+               th:text="|${book.reviewCount} review${book.reviewCount == 1 ? '' : 's'}|"></p>
+            <p th:if="${book.reviewCount == 0}">Be the first to review this book.</p>
+        </div>
+
+        <div class="review-form-card" th:if="${user != null}">
+            <h3 th:text="${userReview != null ? 'Update your review' : 'Write a review'}"></h3>
+            <form method="post" th:action="@{/books/{id}/reviews(id=${book.id})}" class="review-form">
+                <fieldset class="review-form__rating">
+                    <legend>Your rating</legend>
+                    <div class="star-input">
+                        <input type="radio" id="rating-5" name="rating" value="5"
+                               th:checked="${userReview != null and userReview.rating() == 5}"/>
+                        <label for="rating-5" title="5 stars">★</label>
+                        <input type="radio" id="rating-4" name="rating" value="4"
+                               th:checked="${userReview != null and userReview.rating() == 4}"/>
+                        <label for="rating-4" title="4 stars">★</label>
+                        <input type="radio" id="rating-3" name="rating" value="3"
+                               th:checked="${userReview != null and userReview.rating() == 3}"/>
+                        <label for="rating-3" title="3 stars">★</label>
+                        <input type="radio" id="rating-2" name="rating" value="2"
+                               th:checked="${userReview != null and userReview.rating() == 2}"/>
+                        <label for="rating-2" title="2 stars">★</label>
+                        <input type="radio" id="rating-1" name="rating" value="1" required
+                               th:checked="${userReview == null or userReview.rating() == 1}"/>
+                        <label for="rating-1" title="1 star">★</label>
+                    </div>
+                </fieldset>
+                <label for="comment">Your review</label>
+                <textarea id="comment" name="comment" rows="4" maxlength="1000"
+                          placeholder="What did you think of this book?"
+                          th:text="${userReview != null ? userReview.comment() : ''}"></textarea>
+                <button type="submit" class="btn primary"
+                        th:text="${userReview != null ? 'Update review' : 'Submit review'}"></button>
+            </form>
+        </div>
+
+        <div class="review-form-card review-form-card--guest" th:if="${user == null}">
+            <h3>Write a review</h3>
+            <p><a href="/login">Sign in</a> to rate and review this book.</p>
+        </div>
+
+        <div class="reviews-list" th:if="${!#lists.isEmpty(reviews)}">
+            <article class="review-card" th:each="review : ${reviews}">
+                <div class="review-card__header">
+                    <strong th:text="${review.userFullName()}"></strong>
+                    <div th:replace="~{fragments :: star-rating(${review.rating()}, 0)}"></div>
+                </div>
+                <p class="review-card__comment" th:if="${review.comment() != null and !#strings.isEmpty(review.comment())}"
+                   th:text="${review.comment()}"></p>
+                <time class="review-card__date"
+                      th:if="${review.createdAt() != null}"
+                      th:text="${#temporals.format(review.createdAt(), 'dd MMM yyyy')}"></time>
+            </article>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

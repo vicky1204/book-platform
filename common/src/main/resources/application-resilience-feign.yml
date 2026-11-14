@@ -1,0 +1,19 @@
+# Feign-specific resilience — import alongside application-resilience.yml
+# (not used by api-gateway, which excludes OpenFeign).
+
+resilience4j:
+  retry:
+    configs:
+      default:
+        retryExceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+          - feign.RetryableException
+
+spring:
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+        alphanumeric-ids:
+          enabled: true

@@ -1,0 +1,30 @@
+server:
+  # Render/cloud sets PORT; local default stays 8084
+  port: ${PORT:8084}
+
+spring:
+  application:
+    name: notification-service
+  config:
+    import: optional:classpath:application-openapi.yml
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+
+whatsapp:
+  provider: mock
+
+app:
+  kafka:
+    enabled: false
+
+springdoc:
+  api-docs:
+    path: /notification-service/v3/api-docs
+  swagger-ui:
+    path: /notification-service/swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

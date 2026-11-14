@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Login - Book Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=8)}"/>
+</head>
+<body class="auth-page auth-page--split">
+<div class="auth-shell">
+    <aside class="auth-hero" aria-hidden="true">
+        <img class="auth-hero__image"
+             src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
+             alt=""/>
+        <div class="auth-hero__overlay">
+            <span class="auth-hero__badge">Read · Share · Grow</span>
+            <h1 class="auth-hero__title">BookPlatform</h1>
+            <p class="auth-hero__text">
+                Welcome to the portal where you can get books for free — buy, sell, and donate.
+                Let's share and enhance knowledge together.
+            </p>
+            <ul class="auth-hero__features">
+                <li>Free &amp; affordable reads</li>
+                <li>Buy, sell &amp; donate books</li>
+                <li>Community-driven learning</li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card auth-card--modern">
+            <div class="auth-card__icon" aria-hidden="true">📚</div>
+            <h2 class="auth-card__title">Welcome back</h2>
+            <p class="auth-card__subtitle">One login for everyone: <strong>buyers</strong> checkout books; <strong>store owners</strong> manage their catalog. Browsing stays free — no login needed.</p>
+
+            <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+            <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+            <form class="auth-form" method="post" action="/login">
+                <input type="hidden" name="redirect" th:if="${redirect != null}" th:value="${redirect}"/>
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" required placeholder="you@example.com" autocomplete="email"/>
+
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password"/>
+
+                <p class="auth-form__forgot"><a href="/forgot-password">Forgot password?</a></p>
+
+                <button type="submit" class="btn btn-auth">Sign in</button>
+            </form>
+
+            <p class="link-row">No account? <a href="/register">Register as buyer or store</a></p>
+            <p class="link-row"><a href="/">Browse all books without signing in</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

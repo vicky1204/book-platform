@@ -1,0 +1,2 @@
+title,author,isbn,price,category,description,stock,language,imageUrl,storeId
+"Clean Code","Robert Martin","978-0132350884",399,Technology,"A handbook of agile software craftsmanship.",10,English,"https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80",1

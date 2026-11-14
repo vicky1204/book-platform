@@ -1,0 +1,6 @@
+# Kubernetes profile — direct inter-service calls using cluster DNS
+bookplatform:
+  services:
+    user-url: http://user-service:8081
+    catalog-url: http://catalog-service:8082
+    notification-url: http://notification-service:8084

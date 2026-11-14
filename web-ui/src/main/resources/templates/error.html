@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${errorTitle} + ' - Book Platform'">Error - Book Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}"/>
+</head>
+<body class="auth-page error-page">
+<div class="auth-shell auth-shell--centered">
+    <main class="auth-panel auth-panel--full">
+        <div class="error-card">
+            <div class="error-card__icon" aria-hidden="true">⚠️</div>
+            <h1 class="error-card__title" th:text="${errorTitle}">Something went wrong</h1>
+            <p class="error-card__message" th:text="${errorMessage}">
+                An unexpected error occurred.
+            </p>
+            <p class="error-card__hint" th:if="${errorHint != null}" th:text="${errorHint}"></p>
+
+            <div class="error-card__actions">
+                <a th:href="${returnUrl}" class="btn btn-auth" th:text="${returnLabel}">Go back</a>
+                <a href="/login" class="btn btn-auth-secondary">Sign in</a>
+            </div>
+
+            <details class="error-card__help">
+                <summary>Developer tip</summary>
+                <p>Start services in order: <code>catalog-service</code> (8086), <code>user-service</code> (8085),
+                    <code>order-service</code> (8083), <code>notification-service</code> (8084), then <code>web-ui</code> (8090).</p>
+            </details>
+        </div>
+    </main>
+</div>
+</body>
+</html>

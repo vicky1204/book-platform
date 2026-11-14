@@ -1,0 +1,25 @@
+# Multi-stage Dockerfile — build from repo root:
+# docker build -f docker/Dockerfile.service --build-arg MODULE=user-service -t book-platform/user-service:1.0.0 .
+
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /workspace
+ARG MODULE
+COPY pom.xml .
+COPY common/pom.xml common/pom.xml
+COPY user-service/pom.xml user-service/pom.xml
+COPY catalog-service/pom.xml catalog-service/pom.xml
+COPY order-service/pom.xml order-service/pom.xml
+COPY notification-service/pom.xml notification-service/pom.xml
+COPY api-gateway/pom.xml api-gateway/pom.xml
+COPY web-ui/pom.xml web-ui/pom.xml
+COPY common/src common/src
+COPY ${MODULE}/src ${MODULE}/src
+RUN mvn -pl ${MODULE} -am package -DskipTests
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+ARG MODULE
+COPY --from=build /workspace/${MODULE}/target/*.jar app.jar
+ENV SPRING_PROFILES_ACTIVE=k8s
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head(${post.title})}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="container app-main community-page">
+    <a href="/community" class="book-detail__back">← Back to community</a>
+
+    <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <article class="community-thread page-card">
+        <div class="community-card__meta">
+            <strong th:text="${post.userFullName()}"></strong>
+            <span th:if="${post.createdAt() != null}"
+                  th:text="${#temporals.format(post.createdAt(), 'dd MMM yyyy, HH:mm')}"></span>
+        </div>
+        <h1 th:text="${post.title()}"></h1>
+        <p class="community-thread__body" th:text="${post.body()}"></p>
+    </article>
+
+    <section class="community-replies">
+        <h2 th:text="${#lists.size(replies)} + ' repl' + (${#lists.size(replies)} == 1 ? 'y' : 'ies')"></h2>
+
+        <div class="community-empty" th:if="${#lists.isEmpty(replies)}">
+            <p>No replies yet. Join the conversation below.</p>
+        </div>
+
+        <article class="community-reply" th:each="reply : ${replies}">
+            <div class="community-card__meta">
+                <strong th:text="${reply.userFullName()}"></strong>
+                <span th:if="${reply.createdAt() != null}"
+                      th:text="${#temporals.format(reply.createdAt(), 'dd MMM yyyy, HH:mm')}"></span>
+            </div>
+            <p th:text="${reply.body()}"></p>
+        </article>
+    </section>
+
+    <section class="community-compose page-card">
+        <h2>Reply to this discussion</h2>
+        <p th:if="${user == null}"><a th:href="@{/login(redirect=|/community/${post.id()}|)}">Sign in</a> to reply.</p>
+        <form th:if="${user != null}" method="post" th:action="@{/community/{id}/replies(id=${post.id()})}" class="community-form">
+            <label for="body">Your reply</label>
+            <textarea id="body" name="body" rows="5" maxlength="2000" required
+                      placeholder="Share your thoughts..."></textarea>
+            <button type="submit" class="btn primary">Post reply</button>
+        </form>
+    </section>
+</main>
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

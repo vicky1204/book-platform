@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+.DS_Store
+
+# Local Neon credentials (do not commit passwords)
+**/application-neon.yml

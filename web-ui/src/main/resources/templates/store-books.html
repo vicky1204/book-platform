@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('My Store')}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="container app-main store-home">
+    <header class="store-home__header">
+        <div>
+            <p class="store-home__eyebrow">My Store</p>
+            <h1 class="store-home__title" th:text="${store != null ? store.name() : 'Your store'}">Your store</h1>
+            <p class="store-home__meta" th:if="${store != null}">
+                <span th:text="${store.city() + ', ' + store.state()}"></span>
+                <span th:if="${store.phone() != null}"> · <span th:text="${store.phone()}"></span></span>
+                <span th:if="${store.googleMapsUrl() != null and !#strings.isEmpty(store.googleMapsUrl())}">
+                    · <a th:href="${store.googleMapsUrl()}" target="_blank" rel="noopener">Google Maps</a>
+                </span>
+            </p>
+        </div>
+        <div class="store-home__actions">
+            <a href="/store/books/new" class="btn primary">+ Add book</a>
+        </div>
+    </header>
+
+    <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <aside class="store-bulk-card">
+        <div class="store-bulk-card__icon" aria-hidden="true">📄</div>
+        <div class="store-bulk-card__body">
+            <h2>Upload many books by CSV</h2>
+            <p>Download the template, fill one book per row, then import the whole file into your store.</p>
+        </div>
+        <a href="/store/books/upload" class="btn secondary store-bulk-card__cta">Upload CSV</a>
+    </aside>
+
+    <section class="store-home__list" th:if="${books != null and !#lists.isEmpty(books)}">
+        <div class="store-home__list-head">
+            <h2>Books in your store</h2>
+            <span class="store-home__count" th:text="${#lists.size(books)} + ' titles'">0 titles</span>
+        </div>
+
+        <div class="store-book-grid">
+            <article class="store-book-card" th:each="book : ${books}">
+                <a th:href="@{/books/{id}(id=${book.id()})}" class="store-book-card__cover">
+                    <img th:if="${!#strings.isEmpty(book.imageUrl())}"
+                         th:src="${book.imageUrl()}"
+                         th:alt="${book.title()}"/>
+                    <span th:unless="${!#strings.isEmpty(book.imageUrl())}">📖</span>
+                </a>
+                <div class="store-book-card__body">
+                    <div class="store-book-card__tags">
+                        <span class="badge" th:text="${book.category()}">Category</span>
+                        <span class="badge badge--language" th:text="${book.language()}">English</span>
+                    </div>
+                    <h3>
+                        <a th:href="@{/books/{id}(id=${book.id()})}" th:text="${book.title()}">Title</a>
+                    </h3>
+                    <p class="store-book-card__author" th:text="${book.author()}">Author</p>
+                    <div class="store-book-card__stats">
+                        <span th:text="'INR ' + ${book.price()}">INR 0</span>
+                        <span th:text="'Stock: ' + ${book.stock()}">Stock: 0</span>
+                    </div>
+                    <div class="store-book-card__actions">
+                        <a th:href="@{/store/books/{id}/edit(id=${book.id()})}" class="btn secondary">Update</a>
+                        <form th:action="@{/store/books/{id}/delete(id=${book.id()})}" method="post"
+                              onsubmit="return confirm('Delete this book from your store?');">
+                            <button type="submit" class="btn link danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <div class="empty app-empty store-home__empty" th:if="${books == null or #lists.isEmpty(books)}">
+        <p>No books in your store yet.</p>
+        <a href="/store/books/new" class="btn primary">Add your first book</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

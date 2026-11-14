@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Upload Books')}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<main class="container app-main store-upload">
+    <header class="store-home__header">
+        <div>
+            <p class="store-home__eyebrow">Bulk import</p>
+            <h1 class="store-home__title" th:text="${pageTitle}">Upload books</h1>
+            <p class="store-home__meta" th:text="${pageSubtitle}">
+                Download the CSV template, fill in your books, and upload to import them.
+            </p>
+        </div>
+        <a th:href="${cancelUrl}" class="btn link">← Back</a>
+    </header>
+
+    <div th:if="${success != null}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <ol class="store-upload__steps">
+        <li class="store-upload__step">
+            <span class="store-upload__num">1</span>
+            <div>
+                <h2>Download template</h2>
+                <p>Keep the header row. Add one book per row.</p>
+                <a th:href="${templateUrl}" class="btn secondary">Download CSV template</a>
+            </div>
+        </li>
+        <li class="store-upload__step">
+            <span class="store-upload__num">2</span>
+            <div>
+                <h2>Fill book details</h2>
+                <p>Required: title, author, isbn, price, category, description, stock, language.</p>
+                <ul class="store-upload__tips">
+                    <li><strong>imageUrl</strong> — optional (default cover if blank)</li>
+                    <li th:if="${showStoreColumn}"><strong>storeId</strong> — offline store ID for each book</li>
+                    <li th:unless="${showStoreColumn}"><strong>storeId</strong> — leave blank; books go to your store automatically</li>
+                </ul>
+            </div>
+        </li>
+        <li class="store-upload__step">
+            <span class="store-upload__num">3</span>
+            <div>
+                <h2>Upload completed file</h2>
+                <form method="post" th:action="${uploadUrl}" enctype="multipart/form-data" class="store-upload__form">
+                    <label for="file">CSV file</label>
+                    <input id="file" type="file" name="file" accept=".csv,text/csv" required/>
+                    <div class="admin-form__actions">
+                        <button type="submit" class="btn primary">Upload &amp; import</button>
+                        <a th:href="${cancelUrl}" class="btn link">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </li>
+    </ol>
+
+    <section class="store-upload__errors" th:if="${importErrors != null and !#lists.isEmpty(importErrors)}">
+        <h3>Import issues</h3>
+        <ul>
+            <li th:each="item : ${importErrors}" th:text="${item}"></li>
+        </ul>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: app-head('Books')}"></head>
+<body class="app-page">
+<div th:replace="~{fragments :: app-header}"></div>
+
+<section th:replace="~{fragments :: app-banner('Find your next book', 'Read · return · share — 5% platform fee only; books circulate through offline stores at the lowest cost.')}"></section>
+
+<main class="container app-main">
+    <div th:if="${error != null}" class="alert error" th:text="${error}"></div>
+
+    <section class="recommended-section" th:if="${showRecommended == true and recommendedBooks != null and !#lists.isEmpty(recommendedBooks)}">
+        <div class="recommended-section__header">
+            <div>
+                <span class="recommended-section__eyebrow">Editor's picks</span>
+                <h2 class="recommended-section__title">Recommended for you</h2>
+                <p class="recommended-section__subtitle">Popular titles with great availability — hand-picked from our catalog.</p>
+            </div>
+        </div>
+        <div class="recommended-scroll">
+            <th:block th:each="book : ${recommendedBooks}">
+                <article th:if="${book != null}"
+                         th:replace="~{fragments :: book-card(book=${book}, variant='book-card--recommended')}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <div class="catalog-shell">
+        <aside class="catalog-sidebar">
+            <h2 class="catalog-sidebar__title">Shop by Category</h2>
+            <nav class="catalog-sidebar__nav">
+                <a class="catalog-sidebar__link"
+                   th:classappend="${selectedCategory == '' ? ' is-active' : ''}"
+                   th:href="@{/(q=${query}, language=${selectedLanguage}, storeId=${selectedStoreId}, view=${viewMode})}">All Categories</a>
+                <a class="catalog-sidebar__link"
+                   th:each="cat : ${categories}"
+                   th:text="${cat}"
+                   th:classappend="${cat == selectedCategory ? ' is-active' : ''}"
+                   th:href="@{/(category=${cat}, q=${query}, language=${selectedLanguage}, storeId=${selectedStoreId}, view=${viewMode})}"></a>
+            </nav>
+        </aside>
+
+        <section class="catalog-content">
+            <form method="get" action="/" class="catalog-toolbar">
+                <input type="hidden" name="category" th:value="${selectedCategory}"/>
+                <input type="hidden" name="view" th:value="${viewMode}"/>
+                <div class="catalog-toolbar__search app-search">
+                    <span class="app-search__icon">🔍</span>
+                    <input type="text" name="q" th:value="${query}" placeholder="Search title, author, category..."/>
+                </div>
+                <label class="catalog-toolbar__filter catalog-toolbar__filter--store">
+                    <span>Store</span>
+                    <select name="storeId" onchange="this.form.submit()" aria-label="Filter by store">
+                        <option value="" th:selected="${selectedStoreId == null}">All stores</option>
+                        <option th:each="store : ${stores}"
+                                th:value="${store.id()}"
+                                th:text="${store.name() + ' — ' + store.city()}"
+                                th:selected="${selectedStoreId != null and selectedStoreId == store.id()}"></option>
+                    </select>
+                </label>
+                <label class="catalog-toolbar__filter">
+                    <span>Language</span>
+                    <select name="language" onchange="this.form.submit()">
+                        <option value="" th:selected="${selectedLanguage == ''}">All languages</option>
+                        <option th:each="lang : ${languages}"
+                                th:value="${lang}"
+                                th:text="${lang}"
+                                th:selected="${lang == selectedLanguage}"></option>
+                    </select>
+                </label>
+                <button type="submit" class="btn primary">Search</button>
+            </form>
+
+            <div class="catalog-summary-row">
+                <div class="catalog-summary" th:if="${bookPage != null}">
+                    <p>
+                        Showing page <strong th:text="${bookPage.page + 1}">1</strong>
+                        of <strong th:text="${bookPage.totalPages == 0 ? 1 : bookPage.totalPages}">1</strong>
+                        · <strong th:text="${bookPage.totalElements}">0</strong> books
+                        <span th:if="${selectedCategory != ''}"> in <em th:text="${selectedCategory}"></em></span>
+                        <span th:if="${selectedLanguage != ''}"> · <em th:text="${selectedLanguage}"></em></span>
+                        <th:block th:each="store : ${stores}">
+                            <span th:if="${selectedStoreId != null and selectedStoreId == store.id()}">
+                                · <em th:text="${store.name()}"></em>
+                            </span>
+                        </th:block>
+                    </p>
+                </div>
+
+                <div class="view-toggle" role="group" aria-label="Book display layout">
+                    <a class="view-toggle__btn"
+                       th:classappend="${viewMode == 'grid' ? ' is-active' : ''}"
+                       th:href="@{/(q=${query}, category=${selectedCategory}, language=${selectedLanguage}, storeId=${selectedStoreId}, view='grid', page=${bookPage != null ? bookPage.page : 0})}"
+                       title="Grid view"
+                       aria-label="Grid view">▦ Grid</a>
+                    <a class="view-toggle__btn"
+                       th:classappend="${viewMode == 'list' ? ' is-active' : ''}"
+                       th:href="@{/(q=${query}, category=${selectedCategory}, language=${selectedLanguage}, storeId=${selectedStoreId}, view='list', page=${bookPage != null ? bookPage.page : 0})}"
+                       title="List view"
+                       aria-label="List view">☰ List</a>
+                </div>
+            </div>
+
+            <section class="book-grid" th:if="${viewMode == 'grid' and books != null and !#lists.isEmpty(books)}">
+                <th:block th:each="book : ${books}">
+                    <article th:if="${book != null}"
+                             th:replace="~{fragments :: book-card(book=${book}, variant='')}"></article>
+                </th:block>
+            </section>
+
+            <section class="book-list" th:if="${viewMode == 'list' and books != null and !#lists.isEmpty(books)}">
+                <th:block th:each="book : ${books}">
+                    <article th:if="${book != null}"
+                             th:replace="~{fragments :: book-list-row(book=${book})}"></article>
+                </th:block>
+            </section>
+
+            <div class="empty app-empty" th:if="${books == null or #lists.isEmpty(books)}">
+                <img class="app-empty__img"
+                     src="https://images.unsplash.com/photo-1507842217343-583bb7270f66?auto=format&amp;fit=crop&amp;w=600&amp;q=80"
+                     alt=""/>
+                <p>No books match your filters. Try another category, store, or language.</p>
+            </div>
+
+            <nav class="catalog-pagination" th:if="${bookPage != null and bookPage.totalPages > 1}">
+                <a class="catalog-pagination__btn"
+                   th:classappend="${bookPage.page == 0 ? ' is-disabled' : ''}"
+                   th:href="@{/(q=${query}, category=${selectedCategory}, language=${selectedLanguage}, storeId=${selectedStoreId}, view=${viewMode}, page=${bookPage.page - 1})}">← Previous</a>
+
+                <span class="catalog-pagination__info"
+                      th:text="|Page ${bookPage.page + 1} of ${bookPage.totalPages}|">Page 1 of 1</span>
+
+                <a class="catalog-pagination__btn"
+                   th:classappend="${bookPage.page + 1 >= bookPage.totalPages ? ' is-disabled' : ''}"
+                   th:href="@{/(q=${query}, category=${selectedCategory}, language=${selectedLanguage}, storeId=${selectedStoreId}, view=${viewMode}, page=${bookPage.page + 1})}">Next →</a>
+            </nav>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: app-footer}"></div>
+</body>
+</html>

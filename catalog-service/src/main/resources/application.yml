@@ -1,0 +1,39 @@
+server:
+  # Render/cloud sets PORT; local default stays 8086
+  port: ${PORT:8086}
+
+spring:
+  application:
+    name: catalog-service
+  profiles:
+    # Uses application-neon.yml (Postgres). Set to empty or "default" to use H2 again.
+    active: neon
+  config:
+    import: optional:classpath:application-openapi.yml
+  datasource:
+    url: jdbc:h2:mem:catalogdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /catalog-service/v3/api-docs
+  swagger-ui:
+    path: /catalog-service/swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+jwt:
+  secret: ${JWT_SECRET:book-platform-jwt-secret-key-change-in-production-32chars}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}

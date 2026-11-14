@@ -1,0 +1,75 @@
+server:
+  port: 8080
+  error:
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:classpath:application-resilience.yml
+  cloud:
+    gateway:
+      default-filters:
+        - name: Retry
+          args:
+            retries: 3
+            statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE,GATEWAY_TIMEOUT
+            methods: GET,POST
+            backoff:
+              firstBackoff: 200ms
+              maxBackoff: 2s
+              factor: 2
+      routes:
+        - id: user-service
+          uri: ${bookplatform.services.user-url}
+          predicates:
+            - Path=/api/users/**,/api/community/**
+        - id: catalog-service
+          uri: ${bookplatform.services.catalog-url}
+          predicates:
+            - Path=/api/books/**
+        - id: order-service
+          uri: ${bookplatform.services.order-url}
+          predicates:
+            - Path=/api/orders/**
+        - id: user-service-swagger
+          uri: ${bookplatform.services.user-url}
+          predicates:
+            - Path=/user-service/swagger-ui/**,/user-service/v3/api-docs/**
+        - id: catalog-service-swagger
+          uri: ${bookplatform.services.catalog-url}
+          predicates:
+            - Path=/catalog-service/swagger-ui/**,/catalog-service/v3/api-docs/**
+        - id: order-service-swagger
+          uri: ${bookplatform.services.order-url}
+          predicates:
+            - Path=/order-service/swagger-ui/**,/order-service/v3/api-docs/**
+        - id: notification-service-swagger
+          uri: ${bookplatform.services.notification-url}
+          predicates:
+            - Path=/notification-service/swagger-ui/**,/notification-service/v3/api-docs/**
+        - id: api-gateway-swagger-redirect
+          uri: no://op
+          predicates:
+            - Path=/api-gateway/swagger-ui/**,/api-gateway/swagger-ui.html
+          filters:
+            - RedirectTo=302, /user-service/swagger-ui/index.html
+
+bookplatform:
+  services:
+    user-url: ${USER_SERVICE_URL:http://localhost:8085}
+    catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8086}
+    order-url: ${ORDER_SERVICE_URL:http://localhost:8083}
+    notification-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+
+jwt:
+  secret: ${JWT_SECRET:book-platform-jwt-secret-key-change-in-production-32chars}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,6 @@
+# Kubernetes profile — web-ui calls api-gateway inside the cluster
+bookplatform:
+  services:
+    user-url: http://api-gateway:8080
+    catalog-url: http://api-gateway:8080
+    order-url: http://api-gateway:8080
