@@ -4,6 +4,7 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 ARG MODULE
+
 COPY pom.xml .
 COPY common/pom.xml common/pom.xml
 COPY user-service/pom.xml user-service/pom.xml
@@ -12,14 +13,17 @@ COPY order-service/pom.xml order-service/pom.xml
 COPY notification-service/pom.xml notification-service/pom.xml
 COPY api-gateway/pom.xml api-gateway/pom.xml
 COPY web-ui/pom.xml web-ui/pom.xml
+
 COPY common/src common/src
 COPY ${MODULE}/src ${MODULE}/src
-RUN mvn -pl ${MODULE} -am package -DskipTests
+
+RUN mvn -pl ${MODULE} -am package spring-boot:repackage -DskipTests \
+    && JAR_PATH=$(ls /workspace/${MODULE}/target/*.jar | grep -v 'original-' | head -n 1) \
+    && cp "$JAR_PATH" /workspace/app.jar
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-ARG MODULE
-COPY --from=build /workspace/${MODULE}/target/*.jar app.jar
-ENV SPRING_PROFILES_ACTIVE=k8s
+COPY --from=build /workspace/app.jar app.jar
+ENV SPRING_PROFILES_ACTIVE=neon
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
