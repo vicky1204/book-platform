@@ -17,8 +17,9 @@ COPY web-ui/pom.xml web-ui/pom.xml
 COPY common/src common/src
 COPY ${MODULE}/src ${MODULE}/src
 
-RUN mvn -pl ${MODULE} -am package spring-boot:repackage -DskipTests \
-    && JAR_PATH=$(ls /workspace/${MODULE}/target/*.jar | grep -v 'original-' | head -n 1) \
+RUN mvn -pl ${MODULE} -am package -DskipTests \
+    && JAR_PATH=$(find /workspace/${MODULE}/target -maxdepth 1 -type f -name '*.jar' ! -name 'original-*' ! -name '*-plain.jar' | head -n 1) \
+    && test -n "$JAR_PATH" \
     && cp "$JAR_PATH" /workspace/app.jar
 
 FROM eclipse-temurin:17-jre
