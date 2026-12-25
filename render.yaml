@@ -10,8 +10,6 @@ services:
     plan: free
     dockerfilePath: ./docker/Dockerfile.service
     dockerContext: .
-    dockerBuildArgs:
-      MODULE: catalog-service
     healthCheckPath: /actuator/health
     envVars:
       - key: MODULE
@@ -31,8 +29,6 @@ services:
     plan: free
     dockerfilePath: ./docker/Dockerfile.service
     dockerContext: .
-    dockerBuildArgs:
-      MODULE: user-service
     healthCheckPath: /actuator/health
     envVars:
       - key: MODULE
@@ -52,8 +48,6 @@ services:
     plan: free
     dockerfilePath: ./docker/Dockerfile.service
     dockerContext: .
-    dockerBuildArgs:
-      MODULE: order-service
     healthCheckPath: /actuator/health
     envVars:
       - key: MODULE
@@ -73,8 +67,6 @@ services:
     plan: free
     dockerfilePath: ./docker/Dockerfile.service
     dockerContext: .
-    dockerBuildArgs:
-      MODULE: inventory-service
     healthCheckPath: /actuator/health
     envVars:
       - key: MODULE
@@ -94,8 +86,6 @@ services:
     plan: free
     dockerfilePath: ./docker/Dockerfile.service
     dockerContext: .
-    dockerBuildArgs:
-      MODULE: notification-service
     healthCheckPath: /actuator/health
     envVars:
       - key: MODULE
