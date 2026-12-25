@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# ONE monorepo -> FIVE Web Services (do not use docker-compose.kafka.yml as a Blueprint)
+# Render Dashboard -> New -> Blueprint -> connect this repo -> apply.
+# When prompted, enter the same NEON_DB_PASSWORD for all services that use Neon.
+
+services:
+  - type: web
+    name: book-catalog
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.service
+    dockerContext: .
+    dockerBuildArgs:
+      MODULE: catalog-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MODULE
+        value: catalog-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: neon
+      - key: NEON_DB_USER
+        value: neondb_owner
+      - key: NEON_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: user-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.service
+    dockerContext: .
+    dockerBuildArgs:
+      MODULE: user-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MODULE
+        value: user-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: neon
+      - key: NEON_DB_USER
+        value: neondb_owner
+      - key: NEON_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: order-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.service
+    dockerContext: .
+    dockerBuildArgs:
+      MODULE: order-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MODULE
+        value: order-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: neon
+      - key: NEON_DB_USER
+        value: neondb_owner
+      - key: NEON_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: inventory-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.service
+    dockerContext: .
+    dockerBuildArgs:
+      MODULE: inventory-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MODULE
+        value: inventory-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: neon
+      - key: NEON_DB_USER
+        value: neondb_owner
+      - key: NEON_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: notification-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile.service
+    dockerContext: .
+    dockerBuildArgs:
+      MODULE: notification-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MODULE
+        value: notification-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: neon
+      - key: NEON_DB_USER
+        value: neondb_owner
+      - key: NEON_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
