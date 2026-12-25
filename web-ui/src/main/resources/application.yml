@@ -32,6 +32,10 @@ bookplatform:
     catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8086}
     order-url: ${ORDER_SERVICE_URL:http://localhost:8083}
 
+jwt:
+  secret: ${JWT_SECRET:local-dev-secret-key-change-in-prod-min-32-chars}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
 management:
   endpoints:
     web:
