@@ -5,7 +5,7 @@
 
 services:
   - type: web
-    name: book-catalog
+    name: catalog-service
     runtime: docker
     plan: free
     dockerfilePath: ./docker/Dockerfile.service
