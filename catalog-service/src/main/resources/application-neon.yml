@@ -1,0 +1,21 @@
+# Activate with: -Dspring-boot.run.profiles=neon
+# TEMP password for local connect test — rotate in Neon and move to env vars before Git push.
+spring:
+  datasource:
+    url: jdbc:postgresql://ep-autumn-tree-b5xtuzcq-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&currentSchema=book_catalog
+    driver-class-name: org.postgresql.Driver
+    username: ${NEON_DB_USER:neondb_owner}
+    # Set NEON_DB_PASSWORD in your IDE / shell / Oracle VM — do not commit the real password.
+    password: ${NEON_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: book_catalog
+        hbm2ddl:
+          create_namespaces: true
+  h2:
+    console:
+      enabled: false
